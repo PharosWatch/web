@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Pharoswatch social card">
+  <rect width="1200" height="630" fill="#F4B728"/>
+  <g stroke="#111111" stroke-opacity="0.12" stroke-width="1">
+    <path d="M0 70H1200M0 140H1200M0 210H1200M0 280H1200M0 350H1200M0 420H1200M0 490H1200M0 560H1200"/>
+    <path d="M70 0V630M140 0V630M210 0V630M280 0V630M350 0V630M420 0V630M490 0V630M560 0V630M630 0V630M700 0V630M770 0V630M840 0V630M910 0V630M980 0V630M1050 0V630M1120 0V630"/>
+  </g>
+  <g transform="translate(70 70) scale(1.6)">
+    <rect width="64" height="64" fill="#111111"/><rect x="3" y="3" width="58" height="58" fill="none" stroke="#F4B728" stroke-width="3"/>
+    <circle cx="32" cy="32" r="13" fill="none" stroke="#F4B728" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="#F4B728"/>
+    <path d="M32 3v11M32 50v11M3 32h11M50 32h11" stroke="#F4B728" stroke-width="3"/>
+  </g>
+  <text x="70" y="340" font-size="92" fill="#111111" font-family="'Iowan Old Style','Palatino Linotype',Georgia,serif" letter-spacing="-2">Is the server your</text>
+  <text x="70" y="440" font-size="92" fill="#111111" font-family="'Iowan Old Style','Palatino Linotype',Georgia,serif" letter-spacing="-2">wallet uses <tspan font-style="italic">actually</tspan> working?</text>
+  <text x="70" y="545" font-size="30" fill="#111111" font-family="ui-monospace,'SF Mono',Menlo,monospace" letter-spacing="3">PHAROSWATCH · OPEN, READ-ONLY CHECKS OF ZCASH LIGHT-WALLET SERVERS</text>
+</svg>
