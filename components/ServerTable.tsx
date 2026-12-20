@@ -1,4 +1,4 @@
-import { formatHeight, formatLatency, formatUptime, healthOf, sortEndpoints, type Endpoint } from "../lib/status.ts";
+import { formatHeight, formatLatency, formatUptime, healthOf, sortEndpoints, type Endpoint, type Slot } from "../lib/status.ts";
 
 const LABEL = { ok: "Working", down: "Down", attention: "Check", nodata: "No data" } as const;
 
@@ -12,7 +12,16 @@ function Uptime({ v }: { v: number | null }) {
   );
 }
 
-export function ServerTable({ endpoints }: { endpoints: Endpoint[] }) {
+function Strip({ slots }: { slots: Slot[] }) {
+  const seen = slots.filter((s) => s !== "nodata").length;
+  return (
+    <span className="strip" role="img" aria-label={`Last 24 hours: data in ${seen} of ${slots.length} half hours`}>
+      {slots.map((s, i) => <b key={i} className={s} />)}
+    </span>
+  );
+}
+
+export function ServerTable({ endpoints, strips }: { endpoints: Endpoint[]; strips: Record<string, Slot[]> }) {
   return (
     <div className="table-wrap">
       <table>
@@ -20,7 +29,7 @@ export function ServerTable({ endpoints }: { endpoints: Endpoint[] }) {
           <tr>
             <th>Server</th><th>State</th><th>Chain</th><th className="num">Block</th><th className="num">Behind</th>
             <th className="num">Response</th><th>Node</th><th>lightwalletd</th>
-            <th className="num">24 hours</th><th className="num">7 days</th><th className="num">30 days</th>
+            <th>Last 24 hours</th><th className="num">24 hours</th><th className="num">7 days</th><th className="num">30 days</th>
           </tr>
         </thead>
         <tbody>
@@ -29,13 +38,14 @@ export function ServerTable({ endpoints }: { endpoints: Endpoint[] }) {
             return (
               <tr key={e.name}>
                 <td className="name" title={e.address}>{e.name}</td>
-                <td><span className={`pill ${h}`}>{LABEL[h]}</span></td>
+                <td><span className={`pill ${h}`} title={e.reason ?? undefined}>{LABEL[h]}</span></td>
                 <td>{e.chain ?? "n/a"}</td>
                 <td className="num">{formatHeight(e.block_height)}</td>
                 <td className="num">{e.lag_blocks ?? "n/a"}</td>
                 <td className="num">{formatLatency(e.latency_ms)}</td>
                 <td>{e.node_subversion ?? "n/a"}</td>
                 <td>{e.version ?? "n/a"}</td>
+                <td>{strips[e.name] ? <Strip slots={strips[e.name]} /> : "n/a"}</td>
                 <td className="num"><Uptime v={e.uptime["24h"]} /></td>
                 <td className="num"><Uptime v={e.uptime["7d"]} /></td>
                 <td className="num"><Uptime v={e.uptime["30d"]} /></td>

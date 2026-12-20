@@ -34,7 +34,7 @@ export const FINDINGS = [
 
 export const REPOS = [
   { name: "monitor", lang: "Python", p: "Probes servers, keeps history, flags stuck chains, old versions and ending support, and serves a JSON API and Prometheus metrics." },
-  { name: "conformance", lang: "Python", p: "The ten read-only correctness checks as a command-line tool, with a fault-injecting test server." },
+  { name: "conformance", lang: "Python", p: "Twelve read-only correctness checks as a command-line tool, with a fault-injecting test server." },
   { name: "web", lang: "Next.js", p: "This site. It reads the monitor's API on the server and shows nothing if the monitor is down." },
   { name: "deploy", lang: "Docker", p: "A reference Zebra, lightwalletd and Caddy stack, with security, incident and operations runbooks." },
   { name: ".github", lang: "Markdown", p: "Contributing, security and conduct policies, issue templates and shared CI." },

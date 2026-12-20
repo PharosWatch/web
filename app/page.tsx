@@ -5,13 +5,13 @@ import { Audiences, Build, Checks, Cli, Findings, Roadmap } from "../components/
 import { Section } from "../components/Section";
 import { ServerTable } from "../components/ServerTable";
 import { Ticker } from "../components/Ticker";
-import { fetchStatus, healthOf, reasons, sortEndpoints, type Status } from "../lib/status.ts";
+import { fetchHistory, fetchStatus, healthOf, historyStrip, reasons, sortEndpoints, type Slot, type Status } from "../lib/status.ts";
 
 export const revalidate = 30;
 
 const MONITOR_URL = process.env.MONITOR_URL ?? "http://127.0.0.1:8080";
 
-function Live({ status, error }: { status: Status | null; error: string }) {
+function Live({ status, error, strips }: { status: Status | null; error: string; strips: Record<string, Slot[]> }) {
   if (!status) {
     return (
       <div className="error" role="alert">
@@ -38,7 +38,7 @@ function Live({ status, error }: { status: Status | null; error: string }) {
         </>
       )}
       <h3 className="subhead">Every server</h3>
-      <ServerTable endpoints={status.endpoints} />
+      <ServerTable endpoints={status.endpoints} strips={strips} />
       <p className="foot">
         Data updated {new Date(status.generated_at * 1000).toUTCString()}. A server counts as behind when it trails the highest block seen on the same chain by more than {status.max_lag_blocks} blocks.
         One vantage point; response time includes connection setup.
@@ -56,6 +56,16 @@ export default async function Home() {
     error = err instanceof Error ? err.message : "unknown error";
   }
 
+  const strips: Record<string, Slot[]> = {};
+  if (status) {
+    const { generated_at, endpoints } = status;
+    await Promise.all(
+      endpoints.map(async (e) => {
+        strips[e.name] = historyStrip(await fetchHistory(MONITOR_URL, e.name), generated_at);
+      }),
+    );
+  }
+
   return (
     <>
       <Hero status={status} />
@@ -64,7 +74,7 @@ export default async function Home() {
       <Section id="status" n="01" label="Live status" tone="paper"
         title={<>Who is <em>working,</em> right now.</>}
         intro="Every public server we watch, with the block it is on, how far behind it is, what software it runs and how often it has answered.">
-        <Live status={status} error={error} />
+        <Live status={status} error={error} strips={strips} />
       </Section>
 
       <Section id="checks" n="02" label="What we check" tone="tint"
@@ -81,7 +91,7 @@ export default async function Home() {
 
       <Section id="cli" n="04" label="Check a server" tone="ink"
         title={<>Test your own server <em>in one command.</em></>}
-        intro="Being up is not the same as being right. Ten read-only checks look at what a server actually answers, and name the rule when it does not.">
+        intro="Being up is not the same as being right. Twelve read-only checks look at what a server actually answers, and name the rule when it does not.">
         <Cli />
       </Section>
 

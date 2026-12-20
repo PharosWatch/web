@@ -296,3 +296,10 @@ html, body { overflow-x: hidden; }
 @media (max-width: 1099px) { .nav-gh { display: none; } }
 /* grid children must be allowed to shrink on phones */
 .hero-grid > *, .footer-top > *, .tear, .tear-body, .tear-off { min-width: 0; }
+
+/* 24-hour history strip: one bar per half hour */
+.strip { display: inline-flex; gap: 1px; vertical-align: middle; }
+.strip b { width: 3px; height: 14px; background: currentColor; opacity: 0.15; }
+.strip b.ok { background: #0a7a2f; opacity: 1; }
+.strip b.mixed { background: #c98a00; opacity: 1; }
+.strip b.down { background: #b00020; opacity: 1; }
