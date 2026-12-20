@@ -19,6 +19,7 @@ export type Endpoint = {
   branch_mismatch: boolean;
   node_warning: string | null;
   error: string | null;
+  reason?: string | null;
   uptime: Uptime;
 };
 
@@ -66,6 +67,7 @@ export function reasons(e: Endpoint, maxLag: number): string[] {
     if (e.error) out.push(`Unreachable or failing: ${e.error}`);
     else if (e.lag_blocks !== null && e.lag_blocks > maxLag) out.push(`${formatHeight(e.lag_blocks)} blocks behind the chain tip`);
   }
+  if (e.reason === "height_implausible") out.push("Reports a block height far above the other servers");
   if (e.branch_mismatch) out.push("On a different consensus branch than most servers (not on the current network upgrade)");
   if (e.node_warning) out.push(e.node_warning);
   return out;
@@ -85,4 +87,36 @@ export async function fetchStatus(baseUrl: string, timeoutMs = 5000): Promise<St
   const data: unknown = await res.json();
   if (!isStatus(data)) throw new Error("monitor response has an unexpected shape");
   return data;
+}
+
+export type Probe = { ts: number; ok: boolean };
+export type Slot = "ok" | "down" | "mixed" | "nodata";
+
+/** Splits the window ending at `now` into equal slots, oldest first. Empty slots stay "nodata". */
+export function historyStrip(probes: Probe[], now: number, hours = 24, slots = 48): Slot[] {
+  const size = (hours * 3600) / slots;
+  const start = now - hours * 3600;
+  const seen = Array.from({ length: slots }, () => ({ good: 0, bad: 0 }));
+  for (const p of probes) {
+    if (p.ts < start || p.ts > now) continue;
+    const slot = seen[Math.min(slots - 1, Math.floor((p.ts - start) / size))];
+    if (p.ok) slot.good += 1;
+    else slot.bad += 1;
+  }
+  return seen.map(({ good, bad }) => (good && bad ? "mixed" : good ? "ok" : bad ? "down" : "nodata"));
+}
+
+/** History is extra detail: if it cannot be read, return nothing and let the page render. */
+export async function fetchHistory(baseUrl: string, name: string, timeoutMs = 5000): Promise<Probe[]> {
+  try {
+    const url = new URL("/api/history", baseUrl);
+    url.searchParams.set("name", name);
+    url.searchParams.set("hours", "24");
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), next: { revalidate: 30 } } as RequestInit);
+    if (!res.ok) return [];
+    const data = (await res.json()) as { probes?: Probe[] };
+    return Array.isArray(data.probes) ? data.probes : [];
+  } catch {
+    return [];
+  }
 }
