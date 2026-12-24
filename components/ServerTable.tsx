@@ -1,3 +1,6 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
 import { formatHeight, formatLatency, formatUptime, healthOf, sortEndpoints, type Endpoint, type Slot } from "../lib/status.ts";
 
 const LABEL = { ok: "Working", down: "Down", attention: "Check", nodata: "No data" } as const;
@@ -22,7 +25,13 @@ function Strip({ slots }: { slots: Slot[] }) {
 }
 
 export function ServerTable({ endpoints, strips }: { endpoints: Endpoint[]; strips: Record<string, Slot[]> }) {
+  const [onlyProblems, setOnlyProblems] = useState(false);
+  const shown = sortEndpoints(endpoints).filter((e) => !onlyProblems || healthOf(e) !== "ok");
   return (
+    <>
+    <label className="filter">
+      <input type="checkbox" checked={onlyProblems} onChange={(ev) => setOnlyProblems(ev.target.checked)} /> Show only servers with problems
+    </label>
     <div className="table-wrap">
       <table>
         <thead>
@@ -33,11 +42,11 @@ export function ServerTable({ endpoints, strips }: { endpoints: Endpoint[]; stri
           </tr>
         </thead>
         <tbody>
-          {sortEndpoints(endpoints).map((e) => {
+          {shown.map((e) => {
             const h = healthOf(e);
             return (
               <tr key={e.name}>
-                <td className="name" title={e.address}>{e.name}</td>
+                <td className="name" title={e.address}><Link href={`/server/${encodeURIComponent(e.name)}`}>{e.name}</Link></td>
                 <td><span className={`pill ${h}`} title={e.reason ?? undefined}>{LABEL[h]}</span></td>
                 <td>{e.chain ?? "n/a"}</td>
                 <td className="num">{formatHeight(e.block_height)}</td>
@@ -55,5 +64,6 @@ export function ServerTable({ endpoints, strips }: { endpoints: Endpoint[]; stri
         </tbody>
       </table>
     </div>
+    </>
   );
 }

@@ -120,3 +120,9 @@ export async function fetchHistory(baseUrl: string, name: string, timeoutMs = 50
     return [];
   }
 }
+
+export function formatAge(seconds: number): string {
+  if (seconds < 90) return `${Math.max(0, Math.round(seconds))} seconds ago`;
+  if (seconds < 5400) return `${Math.round(seconds / 60)} minutes ago`;
+  return `${Math.round(seconds / 3600)} hours ago`;
+}

@@ -5,11 +5,16 @@ import { Audiences, Build, Checks, Cli, Findings, Roadmap } from "../components/
 import { Section } from "../components/Section";
 import { ServerTable } from "../components/ServerTable";
 import { Ticker } from "../components/Ticker";
-import { fetchHistory, fetchStatus, healthOf, historyStrip, reasons, sortEndpoints, type Slot, type Status } from "../lib/status.ts";
+import { fetchHistory, fetchStatus, formatAge, healthOf, historyStrip, reasons, sortEndpoints, type Slot, type Status } from "../lib/status.ts";
 
 export const revalidate = 30;
 
 const MONITOR_URL = process.env.MONITOR_URL ?? "http://127.0.0.1:8080";
+
+function oldest(status: Status): string {
+  const times = status.endpoints.flatMap((e) => (e.last_checked === null ? [] : [e.last_checked]));
+  return times.length === 0 ? "none yet" : formatAge(status.generated_at - Math.min(...times));
+}
 
 function Live({ status, error, strips }: { status: Status | null; error: string; strips: Record<string, Slot[]> }) {
   if (!status) {
@@ -40,7 +45,7 @@ function Live({ status, error, strips }: { status: Status | null; error: string;
       <h3 className="subhead">Every server</h3>
       <ServerTable endpoints={status.endpoints} strips={strips} />
       <p className="foot">
-        Data updated {new Date(status.generated_at * 1000).toUTCString()}. A server counts as behind when it trails the highest block seen on the same chain by more than {status.max_lag_blocks} blocks.
+        Data updated {new Date(status.generated_at * 1000).toUTCString()}. Oldest probe shown: {oldest(status)}. A server counts as behind when it trails the highest block seen on the same chain by more than {status.max_lag_blocks} blocks.
         One vantage point; response time includes connection setup.
       </p>
     </>

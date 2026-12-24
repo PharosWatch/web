@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatUptime, healthOf, historyStrip, isStatus, reasons, sortEndpoints, type Endpoint } from "./status.ts";
+import { formatAge, formatUptime, healthOf, historyStrip, isStatus, reasons, sortEndpoints, type Endpoint } from "./status.ts";
 
 const base: Endpoint = {
   name: "a", region: "r", address: "a:1", ok: true, last_checked: 1, block_height: 10, lag_blocks: 0,
@@ -46,4 +46,11 @@ test("historyStrip buckets probes and keeps gaps visible", () => {
   const now = 4 * 3600;
   const probes = [{ ts: 10, ok: true }, { ts: 3700, ok: true }, { ts: 3800, ok: false }, { ts: now, ok: false }];
   assert.deepEqual(historyStrip(probes, now, 4, 4), ["ok", "mixed", "nodata", "down"]);
+});
+
+test("formatAge picks a readable unit", () => {
+  assert.equal(formatAge(-5), "0 seconds ago");
+  assert.equal(formatAge(45), "45 seconds ago");
+  assert.equal(formatAge(600), "10 minutes ago");
+  assert.equal(formatAge(7200), "2 hours ago");
 });

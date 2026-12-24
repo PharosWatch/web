@@ -303,3 +303,6 @@ html, body { overflow-x: hidden; }
 .strip b.ok { background: #0a7a2f; opacity: 1; }
 .strip b.mixed { background: #c98a00; opacity: 1; }
 .strip b.down { background: #b00020; opacity: 1; }
+
+.filter { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.server-page { padding-top: 120px; padding-bottom: 60px; }
