@@ -96,7 +96,7 @@ export default async function Home() {
 
       <Section id="cli" n="04" label="Check a server" tone="ink"
         title={<>Test your own server <em>in one command.</em></>}
-        intro="Being up is not the same as being right. Twelve read-only checks look at what a server actually answers, and name the rule when it does not.">
+        intro="Being up is not the same as being right. Fifteen read-only checks look at what a server actually answers, and name the rule when it does not.">
         <Cli />
       </Section>
 
